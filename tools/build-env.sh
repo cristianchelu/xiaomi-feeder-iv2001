@@ -45,12 +45,19 @@ ln -sfn "$FIRMWARE_DIR/inc" "$PETFEEDER_APP/inc"
 ln -sfn "$FIRMWARE_DIR/ports" "$PETFEEDER_APP/ports"
 ln -sfn "$FIRMWARE_DIR/adapters" "$PETFEEDER_APP/adapters"
 ln -sfn "$FIRMWARE_DIR/flash" "$PETFEEDER_APP/flash"
-for gcc_file in Makefile feature.mk mt7682_flash.ld mt7682_flash_A.ld mt7682_flash_B.ld; do
+for gcc_file in Makefile feature.mk; do
     if [ -f "$FIRMWARE_DIR/GCC/$gcc_file" ]; then
         ln -sfn "$FIRMWARE_DIR/GCC/$gcc_file" "$PETFEEDER_APP/GCC/$gcc_file"
     fi
 done
 echo "SDK app bridge: $PETFEEDER_APP -> $FIRMWARE_DIR"
+
+# --- Linker scripts and boot pinmux, generated from the SDK copy + IV2001 values ---
+if ! python3 "$SCRIPT_DIR/gen-board-files.py" \
+        --template "$SDK_ROOT/project/mt7682_hdk/apps/mqtt_client/GCC/mt7682_flash.ld" \
+        --out "$PETFEEDER_APP"; then
+    return 1 2>/dev/null || exit 1
+fi
 
 # --- IV2001 board config (config/board + driver/board symlinks into SDK) ---
 IV2001_BOARD_CFG="$SDK_ROOT/config/board/iv2001"

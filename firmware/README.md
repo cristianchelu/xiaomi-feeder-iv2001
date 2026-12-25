@@ -7,10 +7,10 @@ specifications in `spec/`.
 
 ```
 firmware/
-  GCC/                    # Makefile, linker script, feature.mk
-  inc/                    # memory_map.h, ept_gpio_drv.h, FreeRTOS config
+  GCC/                    # Makefile, feature.mk
+  inc/                    # memory_map.h, module headers
   src/                    # Application modules
-  board/iv2001/           # BOARD_CONFIG=iv2001
+  board/iv2001/           # BOARD_CONFIG=iv2001, boot pin table (pins.conf)
   flash/                  # IV2001 flash_download.cfg (2 MB layout)
   patches/                # SDK patches (W25Q16DW flash combo, copy_firmware)
   test/                   # Host unit tests (Unity)
@@ -24,7 +24,8 @@ source tools/build-env.sh
 ```
 
 `build-env.sh` creates the SDK app bridge under `project/mt7682_hdk/apps/petfeeder/`,
-wires `BOARD_CONFIG=iv2001`, and applies patches from `patches/`.
+wires `BOARD_CONFIG=iv2001`, applies patches from `patches/`, and generates the
+linker scripts and boot pinmux header from the local SDK copy.
 
 ## Host tests
 

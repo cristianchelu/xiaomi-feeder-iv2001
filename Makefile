@@ -1,12 +1,15 @@
 # Top-level convenience targets. See README.md for onboarding.
 
-.PHONY: test-host test-web preview-web bootstrap setup check-prereqs setup-flashtool uart-console
+.PHONY: test-host test-web test-tools preview-web bootstrap setup check-prereqs setup-flashtool uart-console
 
 test-host:
 	$(MAKE) -C firmware/test test-host
 
 test-web:
 	$(MAKE) -C tools/web test-web
+
+test-tools:
+	python3 -B tools/test_gen_board_files.py
 
 preview-web:
 	$(MAKE) -C tools/web preview-web

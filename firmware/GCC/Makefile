@@ -257,8 +257,8 @@ APP_FILES      += $(APP_PATH_ADAPT)/adc_adapter.c
 APP_FILES      += $(APP_PATH_SRC)/gpio_expander_loan.c
 APP_FILES      += $(APP_PATH_SRC)/wfci_bus_state.c
 APP_FILES      += $(APP_PATH_ADAPT)/display_boot_delay_adapter.c
-APP_FILES      += $(APP_PATH_SRC)/ept_gpio_var.c
-APP_FILES      += $(APP_PATH_SRC)/ept_eint_var.c
+APP_FILES      += $(MQTT_CLIENT)/src/ept_gpio_var.c
+APP_FILES      += $(MQTT_CLIENT)/src/ept_eint_var.c
 APP_FILES      += $(MINICLI)/src/regions_init.c
 APP_FILES      += $(MQTT_CLIENT)/src/sys_init.c
 APP_FILES      += $(MQTT_CLIENT)/src/mem_layout_info.c
@@ -273,7 +273,14 @@ SYS_FILES      += $(MINICLI)/src/system_mt7682.c
 C_FILES        += $(APP_FILES) $(SYS_FILES)
 S_FILES        += $(MINICLI)/GCC/startup_mt7682.s
 
-CFLAGS := -I$(SOURCE_DIR)/$(APP_PATH)/inc $(CFLAGS)
+# gen/ must exist and come first: SDK example directories on the include path
+# hold an EVK ept_gpio_drv.h that would otherwise set the wrong boot pinmux.
+APP_GEN = $(SOURCE_DIR)/$(APP_PATH)/gen
+ifeq ($(wildcard $(APP_GEN)/ept_gpio_drv.h),)
+$(error missing $(APP_GEN)/ept_gpio_drv.h - run: source tools/build-env.sh)
+endif
+
+CFLAGS := -I$(APP_GEN) -I$(SOURCE_DIR)/$(APP_PATH)/inc $(CFLAGS)
 
 C_OBJS          = $(C_FILES:%.c=$(BUILD_DIR)/%.o)
 S_OBJS          = $(S_FILES:%.s=$(BUILD_DIR)/%.o)

@@ -143,6 +143,7 @@ notes; git history is the changelog.
 ./tools/bootstrap.sh          # fetch SDK, run host tests
 make test-host                # firmware unit tests (host)
 make test-web                 # web UI logic tests
+make test-tools               # build tool tests
 source tools/build-env.sh && ./tools/build-firmware.sh   # ARM image
 ```
 

@@ -124,13 +124,13 @@ restates that fact** — not just the one you were editing.
 | Hardware limits (ranges, command bytes, pin roles) | `10-hardware/` component doc or `pinmap.md` | Tier 3 process that drives the hardware |
 | Runtime defaults and `[tune]` starting values | Tier 3 process for that mechanism | `config-store.md` NVDM key table |
 | User-visible MQTT fields | `mqtt-protocol.md` | Example JSON payloads, HA discovery table |
-| Flash addresses and partition sizes | `40-architecture/partition-layout.md` | `memory_map.h`, linker script, bootloader code |
+| Flash addresses and partition sizes | `40-architecture/partition-layout.md` | `memory_map.h` (linker scripts are generated from it), bootloader code |
 | Port function signatures | `40-architecture/ports.md` | Port header files in `firmware/ports/` |
 | UART CLI commands and responses | Tier 3 `uart-console.md` | UART CLI handler source |
 | Wi-Fi credential validation limits | Tier 3 `uart-console.md` | `wifi_cred.c`, captive portal validation |
 | Optional NVDM keys and display states | Tier 3 process for that mechanism (e.g. `uart-console.md` for `pass: (open)`) | `wifi_cred.c`, CLI handlers, provisioning forms |
 | SDK vs application NVDM namespaces | `40-architecture/build-integration.md` | `feature.mk`, adapters (do not reuse SDK `STA`/`AP` groups for app config) |
-| I2C1 pin roles (GPIO15 SCL, GPIO16 SDA) | `10-hardware/pinmap.md` | `board_gpio_iv2001.h`, `i2c_bus_adapter.c`, `ept_gpio_drv.h` |
+| I2C1 pin roles (GPIO15 SCL, GPIO16 SDA) | `10-hardware/pinmap.md` | `board_gpio_iv2001.h`, `i2c_bus_adapter.c`, `board/iv2001/pins.conf` |
 | Display boot before `connsys_init()` | `40-architecture/build-integration.md` § Display boot | `mqtt_sys_init_display_boot.patch`, `display_boot.c` |
 | Task priorities and event types | `40-architecture/task-model.md` | `task_def.h`, event enum in source |
 
@@ -200,13 +200,15 @@ Read `spec/40-architecture/build-integration.md` and
 2. **MT7682, no PSRAM.** IV2001 module is MHCW05P-B. Build with
    `IC_CONFIG=mt7682`, `PRODUCT_VERSION=7682`, `MTK_NO_PSRAM_ENABLE=y`.
    Linker uses SYSRAM/TCM — not PSRAM regions.
-3. **IV2001 board config is ours.** `BOARD_CONFIG=iv2001`. Pinmux in committed
-   `firmware/inc/ept_gpio_drv.h` and `firmware/src/ept_gpio_var.c` per
-   `spec/10-hardware/pinmap.md`. UART0 console @ GPIO21/22. Never use EVK
-   pinmux on feeder hardware.
+3. **IV2001 board config is ours.** `BOARD_CONFIG=iv2001`. Boot pinmux
+   in committed `firmware/board/iv2001/pins.conf` per
+   `spec/10-hardware/pinmap.md`; `tools/gen-board-files.py` turns it into the
+   SDK header. UART0 console @ GPIO21/22. Never use EVK pinmux on feeder
+   hardware.
 4. **Scaffold by path.** Reference SDK example files from the fetched tree at
    compile time (`fota_over_wifi` for `sys_init.c`, etc.). Our tree supplies
-   `main.c`, `memory_map.h`, linker script, board overlay, patches.
+   `main.c`, `memory_map.h`, board overlay, patches. Linker scripts are
+   generated from the SDK template and `memory_map.h`; never commit a copy.
 5. **Display boot before Wi-Fi SPI.** AW9523B I2C1 (GPIO15/16) and reset
    (GPIO14) conflict with WFCI SPI on the same pins. `display_boot_run()` runs
    from patched `system_init()` before `connsys_init()`, not from `main.c`.

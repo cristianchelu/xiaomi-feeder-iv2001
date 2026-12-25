@@ -31,8 +31,9 @@ MTK_MEMORY_WITH_PSRAM_FLASH         = n
 ```
 
 Linker script must place `.data`/`.bss` in SYSRAM/TCM — not PSRAM `RAM`/`VRAM`
-regions. Our `firmware/GCC/mt7682_flash.ld` extends the SDK no-PSRAM template
-with the IV2001 2 MB flash bank layout.
+regions. The build generates its linker scripts from the SDK no-PSRAM template
+with the IV2001 2 MB flash bank layout
+([build-integration.md](build-integration.md) § Generated board files).
 
 ## What the SDK provides
 
@@ -75,9 +76,8 @@ install. `build-env.sh` puts it on PATH and symlinks
 | File | Purpose |
 |------|---------|
 | `board/iv2001/board.mk` | `BOARD_CONFIG=iv2001` |
-| `inc/ept_gpio_drv.h`, `src/ept_gpio_var.c` | IV2001 pinmux |
-| `inc/memory_map.h` | 2 MB partition constants |
-| `GCC/mt7682_flash.ld` | No-PSRAM linker + 2 MB banks |
+| `board/iv2001/pins.conf` | IV2001 boot pinmux |
+| `inc/memory_map.h` | 2 MB partition constants, also used for the linker scripts |
 | `flash/flash_download.cfg` | MediaTek Flash Tool, 2 MB addresses |
 | `patches/flash_combo_w25q16dw.patch` | W25Q16DW in `driver/chip/mt7686/` |
 

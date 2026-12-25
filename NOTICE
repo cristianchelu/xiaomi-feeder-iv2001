@@ -22,10 +22,15 @@ included in this repository. It is fetched into gitignored
 
 Builds reference SDK example sources **by path** from the local fetched tree
 (e.g. `project/mt7682_hdk/apps/fota_over_wifi/` as read-only scaffold). No SDK
-source files are vendored or committed under `firmware/`.
+source files are vendored or committed under `firmware/`. Linker scripts and
+the boot pinmux header are generated at build time by
+`tools/gen-board-files.py` from the local SDK copy and this project's own
+address and pin tables.
 
 Only application code, IV2001 board overlay, partition layout,
-linker script, flash-download config, and SDK patch files are in git.
+flash-download config, and SDK patch files are in git. Patch files quote the
+SDK lines they change, and `firmware/GCC/Makefile` follows the structure of the
+SDK example Makefiles; that SDK text remains MediaTek's or its licensors'.
 
 You are responsible for compliance with whatever license terms apply to your
 SDK copy.

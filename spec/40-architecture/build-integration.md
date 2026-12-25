@@ -6,14 +6,15 @@
    cloned locally by `tools/fetch-sdk.sh`. Never commit SDK files, prebuilt
    libraries, or vendored example app sources. Only this project's firmware
    sources and SDK patches are committed.
-2. **IV2001 board config is committed.** `BOARD_CONFIG=iv2001` with pinmux in
-   `firmware/inc/ept_gpio_drv.h` and `firmware/src/ept_gpio_var.c`. Do not
-   rely on `mt7682_hdk` EVK pinmux — it conflicts with feeder peripherals.
+2. **IV2001 board config is committed.** `BOARD_CONFIG=iv2001` with the boot
+   pin table in `firmware/board/iv2001/pins.conf`. Do not rely on
+   `mt7682_hdk` EVK pinmux — it conflicts with feeder peripherals.
 3. **MT7682, no PSRAM.** `IC_CONFIG=mt7682`, `MTK_NO_PSRAM_ENABLE=y`.
    PSRAM-enabled builds are incompatible with the MHCW05P-B module.
 4. **Scaffold by path.** SDK example files (`sys_init.c`, `startup_mt7682.s`,
    etc.) are referenced from the fetched tree at build time, not copied into
-   `firmware/`.
+   `firmware/`. Files that need IV2001 values are generated from the local
+   SDK copy — see [Generated board files](#generated-board-files).
 
 ## SDK layout
 
@@ -32,6 +33,8 @@ apps):
 ```
 external/.../project/mt7682_hdk/apps/petfeeder/
   src/   inc/   flash/   GCC/   → symlinks into <repo>/firmware/
+  GCC/mt7682_flash_{A,B}.ld     → generated (see Generated board files)
+  gen/ept_gpio_drv.h            → generated
 ```
 
 ## IV2001 board overlay
@@ -39,12 +42,48 @@ external/.../project/mt7682_hdk/apps/petfeeder/
 | Component | Committed | SDK bridge (gitignored) |
 |-----------|-----------|-------------------------|
 | `board.mk` | `firmware/board/iv2001/` | `config/board/iv2001/` symlink |
-| Pinmux | `firmware/inc/ept_gpio_drv.h`, `src/ept_gpio_var.c` | — |
+| Pinmux | `firmware/board/iv2001/pins.conf` | `gen/ept_gpio_drv.h`, generated |
+| Pin / EINT name constants | — | `mqtt_client/src/ept_gpio_var.c`, `ept_eint_var.c`, compiled by path |
+| Linker scripts | addresses in `firmware/inc/memory_map.h` | `GCC/mt7682_flash_{A,B}.ld`, generated |
 | Console BSP | — | `driver/board/iv2001/util` → `mt7682_hdk/util` |
 | EPT applier | — | `driver/board/iv2001/ept` → `mt7686_hdk/ept` |
 | Chip HAL | — | `driver/chip/mt7686/module.mk` (always) |
 
 `build-env.sh` creates board symlinks and applies `firmware/patches/`.
+
+## Generated board files
+
+`tools/gen-board-files.py` runs from `build-env.sh` after the SDK patch sync
+and writes into the gitignored app bridge. SDK text stays in the local SDK
+copy; the repository holds only IV2001 values. `[design]`
+
+**Linker scripts** — `GCC/mt7682_flash_A.ld` and `GCC/mt7682_flash_B.ld` are
+`mqtt_client/GCC/mt7682_flash.ld` with three `MEMORY` regions set from
+`memory_map.h` (layout: [partition-layout.md](partition-layout.md)):
+
+| Region | Origin / length |
+|--------|-----------------|
+| `ROM_RTOS` | `CM4_BASE` / `CM4_LENGTH` (A), `BANK_B_BASE` / `BANK_B_LENGTH` (B) |
+| `ROM_NVDM_RESERVED` | `ROM_NVDM_BASE` / `ROM_NVDM_LENGTH` |
+| `WIFI_TXPOWER_DATA` | `ROM_WIFI_TX_POWER_BASE` / `ROM_WIFI_TX_POWER_LENGTH` |
+
+All other template text passes through unchanged. A region that does not
+appear exactly once in the template is an error.
+
+**Pinmux** — `gen/ept_gpio_drv.h` defines the `GPIO_PORT<n>_*` values the SDK
+EPT applier reads at boot, from `pins.conf`: one row per pin, GPIO0–22, with
+`gpio mode dir level pull`. `mode` is `0`–`10` or `nc` (function 0, left for a
+driver to mux), `dir` is `in`/`out`, `level` is `0`/`1`, `pull` is
+`none`/`up`/`down`. A missing, duplicate or out-of-range pin, or an unknown
+value, is an error. GPIO11–16 use a different pull circuit (PUPD/R0/R1);
+their pulls are set by the drivers, so any value but `none` is an error.
+
+The application Makefile puts `gen/` first on the include path and stops when
+`gen/ept_gpio_drv.h` is missing: the SDK example include directories contain
+an EVK header of the same name, which would otherwise be used silently.
+
+On any error the generator exits non-zero, writes nothing, and `build-env.sh`
+fails.
 
 ## Onboarding
 
@@ -79,10 +118,10 @@ MediaTek Flash Tool (overrides the SDK default 1 MB layout).
 
 ```
 firmware/
-  board/iv2001/           # board.mk
-  GCC/                    # Makefile, mt7682_flash.ld, feature.mk
-  inc/                    # memory_map.h, ept_gpio_drv.h
-  src/                    # main.c, ept_gpio_var.c, app modules
+  board/iv2001/           # board.mk, pins.conf
+  GCC/                    # Makefile, feature.mk
+  inc/                    # memory_map.h, module headers
+  src/                    # main.c, app modules
   flash/                  # flash_download.cfg (IV2001 2 MB)
   patches/                # SDK patches (W25Q16DW combo)
   ports/                  # Port headers
@@ -213,7 +252,7 @@ and **before** `log_init()` / `connsys_init()`. Boot self-test blanks the panel
 and drops the display rail before WFCI SPI claims GPIO12–16. `main.c` does not
 call `display_boot_run()` — the hook lives only in the patched SDK copy.
 
-GPIO13–16 must stay `MODE_NC` / input in `ept_gpio_drv.h`; muxing them at EPT
+GPIO13–16 must stay `nc` / `in` in `pins.conf`; muxing them at EPT
 apply breaks AW9523B I2C (`[probe]` 2026-06-10).
 
 Verify after `source tools/build-env.sh`:
@@ -294,7 +333,8 @@ See [uart-console.md](../30-processes/uart-console.md) § Remote telnet console.
 1. Symlink `petfeeder` app bridge under `project/mt7682_hdk/apps/`.
 2. Symlink IV2001 board config into SDK `config/` and `driver/board/`.
 3. Sync patches via `tools/sync-sdk-patches.sh` (reset SDK + apply `series`).
-4. Wire `arm-none-eabi-gcc` into PATH and SDK-expected symlink paths.
+4. Generate linker scripts and pinmux header (`tools/gen-board-files.py`).
+5. Wire `arm-none-eabi-gcc` into PATH and SDK-expected symlink paths.
 
 ## Test-driven development
 
@@ -323,6 +363,16 @@ browser automation in the default test loop. Firmware builds invoke
 `html-minifier-next` via `npx` in `tools/web/build.sh` (pinned version;
 first run may fetch the package). Local layout preview:
 `make preview-web` (`tools/web/dev_server.mjs` + `mock_api.mjs`, unminified).
+
+### Build tool tests
+
+```
+make test-tools
+```
+
+Python `unittest` covers `tools/gen-board-files.py` against a synthetic linker
+template, plus the committed `pins.conf` and `memory_map.h`. Needs no SDK or
+hardware.
 
 ### On-target tests
 
