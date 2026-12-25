@@ -240,6 +240,4 @@ MediaTek binaries are redistributed.
 
 ## License
 
-[GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`).
-Third-party notices in
-[NOTICE](NOTICE).
+[MIT](LICENSE). Third-party notices in [NOTICE](NOTICE).

@@ -210,7 +210,6 @@ in place. While testing, keep a backup way to feed your animals.
 ## License
 
 By contributing, you agree that your contribution is released under the
-project's license, the [GNU Affero General Public License v3.0 only](LICENSE)
-(`AGPL-3.0-only`).
+project's license, the [MIT License](LICENSE).
 Only contribute work you have the right to release under that license.
 Third-party code needs a design discussion first and an entry in [NOTICE](NOTICE).
