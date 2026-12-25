@@ -65,7 +65,11 @@ echo "Starting HTTP server (${REPO_ROOT}/firmware/flash)..."
 ota_common_start_http "$SCRIPT_DIR" "${REPO_ROOT}/firmware/flash" "$HTTP_LOG" "$LAN_IP"
 
 boot_uart="$(ota_logs_hop_uart "$RUN_DIR" "boot" "wait")"
-uart_capture_start "$boot_uart" "$$"
+if [ -e "$UART_DEV" ]; then
+    uart_capture_start "$boot_uart" "$$"
+else
+    echo "UART capture: skipped ($UART_DEV not found)"
+fi
 if ! "$SCRIPT_DIR/wait-mqtt-online.sh" --device-id "$DEVICE_ID" \
     --uart-log "$boot_uart" --timeout 120; then
     echo "error: device not MQTT-ready" >&2

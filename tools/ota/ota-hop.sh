@@ -218,8 +218,7 @@ if ! "$SCRIPT_DIR/wait-mqtt-online.sh" --device-id "$DEVICE_ID" \
     exit 1
 fi
 
-http_before="$(grep -c ' 206 ' "$HTTP_LOG" 2>/dev/null || true)"
-http_before="${http_before:-0}"
+http_before="$(ota_common_http_gets "$HTTP_LOG")"
 t0=$(date +%s)
 ota_common_publish_ota "$DEVICE_ID" "$FIRMWARE" "$LAN_IP" "${RUN_DIR}/meta.txt"
 
@@ -227,6 +226,7 @@ if ! "$SCRIPT_DIR/ota-wait-hop.sh" \
     --device-id "$DEVICE_ID" \
     --want-bank "$target" \
     --http-log "$HTTP_LOG" \
+    --http-baseline "$http_before" \
     --uart-log "$uart_log" \
     --hop-timeout "$HOP_TIMEOUT" \
     --progress-timeout "$PROGRESS_TIMEOUT" | tee -a "$hop_meta"; then
@@ -240,17 +240,16 @@ if ! "$SCRIPT_DIR/ota-wait-hop.sh" \
 fi
 
 t1=$(date +%s)
-http_after="$(grep -c ' 206 ' "$HTTP_LOG" 2>/dev/null || true)"
-http_after="${http_after:-0}"
+http_after="$(ota_common_http_gets "$HTTP_LOG")"
 hop_http=$((http_after - http_before))
 {
     echo "ended_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "wall_seconds=$((t1 - t0))"
-    echo "http_206_count=${hop_http}"
+    echo "http_get_count=${hop_http}"
     echo "uart_log=${uart_log}"
     echo "result=OK"
 } >>"$hop_meta"
 echo "  hop log: ${hop_meta}"
-echo "  OK: bank ${target} (${hop_http} HTTP ranges, $((t1 - t0))s)"
+echo "  OK: bank ${target} (${hop_http} HTTP GETs, $((t1 - t0))s)"
 
 exit 0

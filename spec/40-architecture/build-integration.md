@@ -371,8 +371,8 @@ make test-tools
 ```
 
 Python `unittest` covers `tools/gen-board-files.py` against a synthetic linker
-template, plus the committed `pins.conf` and `memory_map.h`. Needs no SDK or
-hardware.
+template, plus the committed `pins.conf` and `memory_map.h`. The OTA bench
+scripts run against a simulated feeder. Needs no SDK, broker or hardware.
 
 ### On-target tests
 

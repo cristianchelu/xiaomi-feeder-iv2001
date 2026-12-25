@@ -36,6 +36,16 @@ before running. Existing env values are not overwritten.
 Bench logs land in `tools/ota/logs/<run-id>/` (gitignored). Set
 `OTA_LOG_KEEP=0` to delete successful runs on exit.
 
+## Hop detection
+
+A hop succeeds when the device reports the target bank **and** activity from
+this hop was seen. Any successful image GET counts as activity: 200 for
+a full download, 206 for a Range resume. GETs are counted from just before the
+OTA command is published. With a serial port attached, `[ota]` log lines count
+too. Without one, hops and round trips run on MQTT and the HTTP log alone.
+
+`make test-tools` covers this with a simulated feeder.
+
 ## Commands
 
 ```bash

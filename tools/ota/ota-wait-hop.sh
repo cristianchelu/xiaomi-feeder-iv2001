@@ -11,6 +11,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/ota-common.sh"
 if [ -f "$SCRIPT_DIR/.env" ]; then
     # shellcheck disable=SC1091
     source "$SCRIPT_DIR/.env"
@@ -28,6 +30,7 @@ POLL_INTERVAL="${POLL_INTERVAL:-5}"
 DEVICE_ID=""
 WANT_BANK=""
 HTTP_LOG=""
+HTTP_BASELINE=""
 UART_LOG=""
 
 usage() {
@@ -37,7 +40,8 @@ Usage: $(basename "$0") --device-id ID --want-bank A|B --http-log FILE [options]
 Options:
   --device-id ID       MQTT device id (default: 768722)
   --want-bank A|B      Expected bank after OTA
-  --http-log FILE      Range HTTP server log (counts 206 GETs as progress)
+  --http-log FILE      Range HTTP server log (counts image GETs as progress)
+  --http-baseline N    GETs logged before the OTA was published (default: count now)
   --uart-log FILE      Optional UART capture (parses [ota] NN% tagged lines)
   --hop-timeout SEC    Absolute max wait (default: $HOP_TIMEOUT)
   --progress-timeout SEC  Stall limit with no progress (default: $PROGRESS_TIMEOUT)
@@ -49,6 +53,7 @@ while [ $# -gt 0 ]; do
         --device-id) DEVICE_ID="${2:?}"; shift 2 ;;
         --want-bank) WANT_BANK="${2:?}"; shift 2 ;;
         --http-log) HTTP_LOG="${2:?}"; shift 2 ;;
+        --http-baseline) HTTP_BASELINE="${2:?}"; shift 2 ;;
         --uart-log) UART_LOG="${2:?}"; shift 2 ;;
         --hop-timeout) HOP_TIMEOUT="${2:?}"; shift 2 ;;
         --progress-timeout) PROGRESS_TIMEOUT="${2:?}"; shift 2 ;;
@@ -86,16 +91,6 @@ read_bank() {
     esac
 }
 
-http_hits() {
-    local count=0
-    if [ ! -f "$HTTP_LOG" ]; then
-        echo 0
-        return
-    fi
-    count="$(grep -c ' 206 ' "$HTTP_LOG" 2>/dev/null || true)"
-    echo "${count:-0}"
-}
-
 uart_pct() {
     local pct=-1
     if [ -z "$UART_LOG" ] || [ ! -f "$UART_LOG" ]; then
@@ -126,7 +121,7 @@ uart_reboot_phase() {
 
 deadline=$((SECONDS + HOP_TIMEOUT))
 last_progress_at=$SECONDS
-http_baseline="$(http_hits)"
+http_baseline="${HTTP_BASELINE:-$(ota_common_http_gets "$HTTP_LOG")}"
 last_http="$http_baseline"
 last_pct=-1
 saw_activity=0
@@ -137,7 +132,7 @@ echo "waiting for bank ${WANT_BANK} (hop max ${HOP_TIMEOUT}s, stall ${PROGRESS_T
 
 while [ "$SECONDS" -lt "$deadline" ]; do
     bank="$(read_bank)"
-    hits="$(http_hits)"
+    hits="$(ota_common_http_gets "$HTTP_LOG")"
     hop_hits=$((hits - http_baseline))
     pct="$(uart_pct)"
     progressed=0
@@ -211,5 +206,5 @@ while [ "$SECONDS" -lt "$deadline" ]; do
 done
 
 bank="$(read_bank)"
-echo "  FAIL: hop timeout ${HOP_TIMEOUT}s (bank=${bank}, want=${WANT_BANK}, http=$(http_hits))" >&2
+echo "  FAIL: hop timeout ${HOP_TIMEOUT}s (bank=${bank}, want=${WANT_BANK}, http=$(ota_common_http_gets "$HTTP_LOG"))" >&2
 exit 1

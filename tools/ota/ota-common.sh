@@ -115,6 +115,14 @@ ota_common_start_http() {
     fi
 }
 
+# Successful image GETs in the HTTP server log: 200 for a full download, 206
+# for a Range resume. Includes the script's own reachability check.
+ota_common_http_gets() {
+    local count
+    count="$(grep -cE '"GET [^"]*" 20[06] ' "$1" 2>/dev/null || true)"
+    echo "${count:-0}"
+}
+
 ota_common_stop_http() {
     if [ -n "${OTA_HTTP_PID:-}" ] && kill -0 "$OTA_HTTP_PID" 2>/dev/null; then
         kill "$OTA_HTTP_PID" 2>/dev/null || true

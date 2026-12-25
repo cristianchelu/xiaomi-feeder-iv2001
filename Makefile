@@ -10,6 +10,7 @@ test-web:
 
 test-tools:
 	python3 -B tools/test_gen_board_files.py
+	python3 -B tools/test_ota_scripts.py
 
 preview-web:
 	$(MAKE) -C tools/web preview-web
