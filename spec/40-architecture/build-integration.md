@@ -160,6 +160,18 @@ combo headers. Without it, `hal_flash_init()` fails on IV2001 hardware.
 
 Maintained as `firmware/patches/flash_combo_w25q16dw.patch`.
 
+### Flash combo (GD25LQ16, alternate BOM)
+
+Some IV2001 units ship with a GigaDevice **GD25LQ16** (JEDEC `0xC8, 0x60, 0x15`)
+instead of the Winbond part. Without a combo entry the bootloader hangs in
+`custom_setSFI()` (`sfi_index < 0 → while (1)`); without `SF_DAL_GIGADEVICE`
+the DAL hangs in `SF_DAL_Init_Vendor()` (`ASSERT_RET` on an unknown vendor).
+The SFI timing / device-init values are copied byte-for-byte from the factory
+bootloader's combo table (SPI quad mode, `EB0B5770`, DLY_CTL3 `1D00001D`).
+
+Maintained as `firmware/patches/flash_combo_gd25lq16.patch` (applied after the
+W25Q16DW patch; also adds `SF_DAL_GIGADEVICE` to `hal_flash_opt_gen.h`).
+
 ### Dual-bank cache region (`mqtt_sys_init_cache_dual_bank.patch`)
 
 SDK `cache_init()` in `mqtt_client/src/sys_init.c` makes only
