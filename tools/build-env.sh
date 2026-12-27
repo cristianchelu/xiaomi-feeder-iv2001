@@ -98,7 +98,7 @@ if ! command -v arm-none-eabi-gcc >/dev/null 2>&1; then
 fi
 
 ARM_GCC_SYSROOT="$(arm-none-eabi-gcc -print-sysroot 2>/dev/null || true)"
-if [ -z "$ARM_GCC_SYSROOT" ] || [ ! -f "$ARM_GCC_SYSROOT/include/stdio.h" ]; then
+if ! { [ -n "$ARM_GCC_SYSROOT" ] && [ -f "$ARM_GCC_SYSROOT/include/stdio.h" ]; } && ! echo '#include <stdio.h>' | arm-none-eabi-gcc -x c -E - >/dev/null 2>&1; then
     echo "ERROR: arm-none-eabi-gcc sysroot lacks newlib headers (stdio.h)"
     echo "Run: ./tools/check-prereqs.sh target"
     return 1 2>/dev/null || exit 1
@@ -118,9 +118,20 @@ for tool in gcc g++ objcopy objdump size nm ranlib strip; do
 done
 
 mkdir -p "$SDK_ROOT/tools/gcc/linux" "$SDK_ROOT/tools/gcc"
+if [ "${USE_SDK_GCC:-0}" = "1" ]; then
+    git -C "$SDK_ROOT" checkout -q -- tools/gcc/linux 2>/dev/null || true
+    rm -f "$SDK_ROOT/tools/gcc/gcc-arm-none-eabi"
+    ln -sfn "$SDK_ROOT/tools/gcc/linux/gcc-arm-none-eabi" "$SDK_ROOT/tools/gcc/gcc-arm-none-eabi"
+    export PATH="$SDK_ROOT/tools/gcc/linux/gcc-arm-none-eabi/bin:$PATH"
+    echo "Using SDK bundled GCC: $(arm-none-eabi-gcc --version | head -1)"
+else
+for _tc in "$SDK_ROOT/tools/gcc/linux/gcc-arm-none-eabi" "$SDK_ROOT/tools/gcc/gcc-arm-none-eabi"; do
+    if [ -d "$_tc" ] && [ ! -L "$_tc" ]; then rm -rf "$_tc"; fi
+done
 ln -sfn "$ARM_TOOLCHAIN_STUB" "$SDK_ROOT/tools/gcc/linux/gcc-arm-none-eabi"
 ln -sfn "$ARM_TOOLCHAIN_STUB" "$SDK_ROOT/tools/gcc/gcc-arm-none-eabi"
 echo "Using arm-none-eabi-gcc from $ARM_GCC_BIN"
+fi
 
 echo "SDK_ROOT=$SDK_ROOT"
 echo "FIRMWARE_DIR=$FIRMWARE_DIR"
