@@ -123,7 +123,7 @@ firmware/
   inc/                    # memory_map.h, module headers
   src/                    # main.c, app modules
   flash/                  # flash_download.cfg (IV2001 2 MB)
-  patches/                # SDK patches (W25Q16DW combo)
+  patches/                # SDK patches (flash combos, …)
   ports/                  # Port headers
   adapters/               # SDK adapters
   test/                   # Host tests + vendored Unity
@@ -159,6 +159,24 @@ JEDEC `0xEF, 0x60, 0x15` is missing from the default `driver/chip/mt7686/`
 combo headers. Without it, `hal_flash_init()` fails on IV2001 hardware.
 
 Maintained as `firmware/patches/flash_combo_w25q16dw.patch`.
+
+### Flash combo (GD25LQ16)
+
+Some IV2001 units carry a GigaDevice GD25LQ16, JEDEC `0xC8, 0x60, 0x15` (see
+[flash.md](../10-hardware/flash.md)). SDK v4.7.1 needs two changes for it, and
+the bootloader hangs in flash init if either is missing:
+
+- a combo entry for the JEDEC ID, or `custom_setSFI()` finds no match;
+- `SF_DAL_GIGADEVICE` in `hal_flash_opt_gen.h`, or `SF_DAL_Init_Vendor()`
+  asserts on the unknown vendor.
+
+The entry's values are those of the `GD25LQ16C` entry in MediaTek SDK v4.12.1
+([`hal_flash_combo_sfi_config.h`](https://github.com/NonPIayerCharacter/OpenMT7687/blob/4768c2711e/driver/chip/mt7686/inc/hal_flash_combo_sfi_config.h#L310)):
+quad SPI, because the C revision of the chip has no QPI mode
+`[ds:GD25LQ16C §1]`.
+
+Maintained as `firmware/patches/flash_combo_gd25lq16.patch`, applied after the
+W25Q16DW patch.
 
 ### Dual-bank cache region (`mqtt_sys_init_cache_dual_bank.patch`)
 

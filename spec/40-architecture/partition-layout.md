@@ -2,8 +2,8 @@
 
 ## Physical flash
 
-Winbond W25Q16DW: **2 MB** (2,097,152 bytes), SPI NOR, JEDEC `0xEF 0x60
-0x15`. Mapped at `0x08000000`–`0x08200000`. See
+**2 MB** (2,097,152 bytes) SPI NOR, Winbond W25Q16DW or GigaDevice GD25LQ16.
+Mapped at `0x08000000`–`0x08200000`. See
 [flash.md](../10-hardware/flash.md). `[probe]`
 
 ## SDK default layout (4 MB, does not fit)
@@ -142,6 +142,7 @@ written bank invalidates that address range first — see
 
 ## Flash combo table
 
-The stock flash combo table omits W25Q16DW (JEDEC `0xEF, 0x60, 0x15`). Add it
-via `firmware/patches/flash_combo_w25q16dw.patch` during build setup. See
+The SDK's flash combo table omits both flash parts. They are added by
+`firmware/patches/flash_combo_w25q16dw.patch` and
+`firmware/patches/flash_combo_gd25lq16.patch` during build setup. See
 [build-integration.md](build-integration.md). `[design]`

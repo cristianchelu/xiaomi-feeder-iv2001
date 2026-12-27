@@ -90,16 +90,16 @@ IV2001_DOWNLOAD_CFG="$SDK_ROOT/tools/config/iv2001/download/default"
 mkdir -p "$IV2001_DOWNLOAD_CFG"
 ln -sfn "$FIRMWARE_DIR/flash/flash_download.cfg" "$IV2001_DOWNLOAD_CFG/flash_download.cfg"
 
-# --- Toolchain (LinkIt does not bundle Linux GCC) ---
+# --- Toolchain (spec/40-architecture/sdk-reference.md § Toolchain) ---
 if ! command -v arm-none-eabi-gcc >/dev/null 2>&1; then
     echo "ERROR: arm-none-eabi-gcc not found on PATH"
     echo "Run: ./tools/check-prereqs.sh target"
     return 1 2>/dev/null || exit 1
 fi
 
-ARM_GCC_SYSROOT="$(arm-none-eabi-gcc -print-sysroot 2>/dev/null || true)"
-if [ -z "$ARM_GCC_SYSROOT" ] || [ ! -f "$ARM_GCC_SYSROOT/include/stdio.h" ]; then
-    echo "ERROR: arm-none-eabi-gcc sysroot lacks newlib headers (stdio.h)"
+# Ask the preprocessor: Debian's GCC reports an empty sysroot.
+if ! echo '#include <stdio.h>' | arm-none-eabi-gcc -x c -E - >/dev/null 2>&1; then
+    echo "ERROR: arm-none-eabi-gcc cannot find newlib headers (stdio.h)"
     echo "Run: ./tools/check-prereqs.sh target"
     return 1 2>/dev/null || exit 1
 fi
@@ -118,9 +118,16 @@ for tool in gcc g++ objcopy objdump size nm ranlib strip; do
 done
 
 mkdir -p "$SDK_ROOT/tools/gcc/linux" "$SDK_ROOT/tools/gcc"
-ln -sfn "$ARM_TOOLCHAIN_STUB" "$SDK_ROOT/tools/gcc/linux/gcc-arm-none-eabi"
 ln -sfn "$ARM_TOOLCHAIN_STUB" "$SDK_ROOT/tools/gcc/gcc-arm-none-eabi"
-echo "Using arm-none-eabi-gcc from $ARM_GCC_BIN"
+
+# Hosts without 32-bit libraries cannot run the bundled GCC; use the host's.
+# The next SDK patch sync restores the bundled files.
+SDK_GCC="$SDK_ROOT/tools/gcc/linux/gcc-arm-none-eabi"
+if ! "$SDK_GCC/bin/arm-none-eabi-gcc" --version >/dev/null 2>&1; then
+    rm -rf "$SDK_GCC"
+    ln -s "$ARM_TOOLCHAIN_STUB" "$SDK_GCC"
+fi
+echo "Firmware GCC: $("$SDK_GCC/bin/arm-none-eabi-gcc" --version | head -1)"
 
 echo "SDK_ROOT=$SDK_ROOT"
 echo "FIRMWARE_DIR=$FIRMWARE_DIR"

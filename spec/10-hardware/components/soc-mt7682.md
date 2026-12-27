@@ -12,7 +12,7 @@ Packaged inside the MHCW05P-B module on this board.
 | Parameter | Value | Source |
 |-----------|-------|--------|
 | Core | Cortex-M4F, up to 192 MHz | `[ds:MT7682]` |
-| Flash | 2 MB external NOR (W25Q16DW on this board) | `[probe]` `[bootlog]` |
+| Flash | 2 MB external NOR (W25Q16DW or GD25LQ16) | `[probe]` `[bootlog]` |
 | RAM | 352 KB SRAM | `[ds:MT7682]` |
 | Wi-Fi | 802.11 b/g/n, 2.4 GHz, STA+AP | `[ds:MT7682]` |
 | GPIO | 23 pins (GPIO0–GPIO22) | `[ds:MT7682]` |
@@ -33,9 +33,10 @@ Packaged inside the MHCW05P-B module on this board.
 
 ## Flash chip
 
-The module uses a **Winbond W25Q16DW** (JEDEC: 0xEF 0x60 0x15), 16 Mbit / 2 MB.
-The stock SDK flash-combo tables omit this part; a custom combo entry is
-required. `[bootlog]` `[probe]`
+The module carries a 16 Mbit / 2 MB NOR: a **Winbond W25Q16DW** or, on some
+units, a **GigaDevice GD25LQ16**. The default SDK flash-combo tables omit both;
+custom combo entries are required. See [flash.md](../flash.md). `[bootlog]`
+`[probe]`
 
 ## Application notes
 
