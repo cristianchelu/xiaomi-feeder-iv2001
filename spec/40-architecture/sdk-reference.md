@@ -66,10 +66,18 @@ Adapt partition addresses in `flash_map_dual.h` (or a local override) to match
 
 ## Toolchain
 
-LinkIt does not bundle a Linux `arm-none-eabi-gcc`. Use a distro package
+The SDK Makefiles compile the application and the bootloader with
+`tools/gcc/linux/gcc-arm-none-eabi` inside the SDK tree. The SDK ships GCC 4.8.4
+there as 32-bit x86 programs.
+
+| Host | Compiler used |
+|------|---------------|
+| Can run 32-bit x86 programs | The SDK's GCC 4.8.4 |
+| Cannot (e.g. Debian without i386 libraries) | The host's `arm-none-eabi-gcc`; `build-env.sh` puts a symlink to it in place of the SDK's copy |
+
+A host `arm-none-eabi-gcc` with newlib is required either way: a distro package
 (`gcc-arm-none-eabi`, `arm-none-eabi-gcc-cs`) or a standalone ARM GNU Toolchain
-install. `build-env.sh` puts it on PATH and symlinks
-`tools/gcc/linux/gcc-arm-none-eabi` inside the SDK tree (expected by Makefiles).
+install. `build-env.sh` prints which compiler the firmware build uses.
 
 ## IV2001 overlays (committed in `firmware/`)
 
@@ -80,6 +88,7 @@ install. `build-env.sh` puts it on PATH and symlinks
 | `inc/memory_map.h` | 2 MB partition constants, also used for the linker scripts |
 | `flash/flash_download.cfg` | MediaTek Flash Tool, 2 MB addresses |
 | `patches/flash_combo_w25q16dw.patch` | W25Q16DW in `driver/chip/mt7686/` |
+| `patches/flash_combo_gd25lq16.patch` | GD25LQ16 in `driver/chip/mt7686/` |
 
 ## UART
 

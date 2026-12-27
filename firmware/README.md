@@ -12,7 +12,7 @@ firmware/
   src/                    # Application modules
   board/iv2001/           # BOARD_CONFIG=iv2001, boot pin table (pins.conf)
   flash/                  # IV2001 flash_download.cfg (2 MB layout)
-  patches/                # SDK patches (W25Q16DW flash combo, copy_firmware)
+  patches/                # SDK patches (flash combos, copy_firmware, …)
   test/                   # Host unit tests (Unity)
 ```
 

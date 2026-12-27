@@ -6,7 +6,7 @@
          {0xEF, 0x60, 0x15, 0x00, 0x00, 0x00, 0x00, 0x00}
 +    },
 +    {
-+        // GD25LQ16 (GigaDevice 2 MB, IV2001 alt. BOM)
++        // GD25LQ16 (GigaDevice 2 MB, fitted to some IV2001 units)
 +        CMEM_TYPE_SERIAL_NOR_FLASH,
 +        3,
 +        {0xC8, 0x60, 0x15, 0x00, 0x00, 0x00, 0x00, 0x00}
@@ -21,7 +21,7 @@
          }
 +    },
 +    {
-+        // GD25LQ16 (GigaDevice 2 MB, IV2001 alt. BOM)
++        // GD25LQ16 (GigaDevice 2 MB, fitted to some IV2001 units)
 +        CMEM_FDM_NOR_DEFAULT,
 +        64,      // Page Buffer Program Size (64 words -> 128 B MAC payload)
 +        (4 | 32 | 64),
@@ -67,7 +67,7 @@
          }
 +        ,
 +        {
-+            // GD25LQ16 (GigaDevice 2 MB) — SFI copied from Xiaomi IV2001 stock bootloader (C8 60 15)
++            // GD25LQ16 (GigaDevice 2 MB, C8 60 15) — GD25LQ16C entry of SDK v4.12.1
 +            {
 +                0x00010000,
 +                0xEB0B5770,
@@ -83,7 +83,7 @@
 +            {
 +                SPI, 1, 0x50, SPI, 3, 0x01, 0x02, 0x02,
 +                SPI, 2, 0x05, 0x01, SPI, 2, 0x77, 0xFF,
-+                0, 0, 0, 0, 0, 0, 0, 0,
++                SF_UNDEF, 0, 0, 0, 0, 0, 0, 0,
 +                0, 0, 0, 0, 0, 0, 0, 0
 +            },
 +            {

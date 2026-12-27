@@ -222,8 +222,9 @@ Read `spec/40-architecture/build-integration.md` and
    once so checkout/merge re-syncs when the tree drifts. See
    `spec/40-architecture/build-integration.md` § SDK patches.
 7. **Single SDK.** Airoha IoT SDK v4.7.1 (demoMT) only.
-8. **Toolchain.** `arm-none-eabi-gcc` from distro or standalone install — not
-   bundled with LinkIt on Linux.
+8. **Toolchain.** The SDK's bundled GCC 4.8.4 where the host can run it,
+   otherwise the host's `arm-none-eabi-gcc`. See
+   `spec/40-architecture/sdk-reference.md` § Toolchain.
 
 ### LAN web UI (`tools/web/`)
 
