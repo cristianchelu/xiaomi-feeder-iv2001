@@ -167,8 +167,10 @@ live status panel — no MQTT broker required.
 
 ### Flashing (Linux, UART)
 
-Harness: 3.3 V USB-TTL, **TX→TP2**, **RX→TP1**, **GND→TP27**. Details in
-`spec/10-hardware/flash.md`.
+The first install goes over a 3.3 V USB-serial adapter and three wires to pads
+on the controller board. **[docs/flashing.md](docs/flashing.md)** walks through
+it step by step, with a photo of a printed plate that holds the wires without
+soldering.
 
 ```bash
 ./tools/setup-flashtool.sh              # once, after bootstrap
@@ -176,23 +178,9 @@ source tools/build-env.sh && ./tools/build-firmware.sh
 ./tools/iot-flash.sh download /dev/ttyUSB0
 ```
 
-The script starts CODA under Wine, maps the tty to `COM3`, then waits for a
-manual reset (power-cycle or pulse TP15) within `IOT_FLASH_RESET_WAIT_SEC`
-(default 30, in `tools/iot-flash.env`). Stable paths such as
-`/dev/serial/by-id/usb-...` work.
-
-| Command | Purpose |
-|---------|---------|
-| `iot-flash.sh download DEVICE` | Headless flash (CODA CLI) |
-| `iot-flash.sh probe DEVICE` | BROM sync test (`0xA0` / `0x5F`) |
-| `iot-flash.sh gui DEVICE` | Qt Flash Tool GUI |
-| `uart-console.sh DEVICE` | Boot log (`UART_CONSOLE_SECS=N`) or picocom |
-
-Headless full-chip readback via CODA is not supported under Wine; use the
-Windows IoT Flash Tool. Reference INI: `firmware/flash/coda_readback_2mb.ini`.
-
-Optional: `tools/udev/99-ch341-ignore-modemmanager.rules` prevents ModemManager
-from claiming CH340/CH341 adapters.
+Wiring: adapter **TX→TP2**, **RX→TP1**, **GND→TP27**. Start the script with the
+feeder unplugged, then plug it in when the script asks for a reset. Hardware
+facts are in [`spec/10-hardware/flash.md`](spec/10-hardware/flash.md).
 
 ### OTA (bench)
 
@@ -211,6 +199,7 @@ MAC unless `mqtt/device_id` is set (see
 
 ```
 spec/           Specifications (source of truth)
+docs/           User guides (flashing)
 firmware/       Application source and board overlay
 tools/          Bootstrap, SDK fetch, build, flash helpers
   web/          LAN admin UI sources, build script, host tests

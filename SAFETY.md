@@ -5,8 +5,8 @@
 This firmware is experimental. Flashing it onto your device carries real risks:
 
 1. **Bricking.** A failed flash can render the device unbootable. Recovery requires
-  UART access to the module's boot ROM pads — you must be comfortable soldering
-   fine-pitch test points.
+  UART access to small test pads on the controller board, by soldering to them
+   or with a printed pin plate (see [docs/flashing.md](docs/flashing.md)).
 2. **Electrical hazard.** The device uses a 5.9 V barrel adapter and a motor driver.
   Incorrect firmware can leave outputs in undefined states. Never leave a freshly
    flashed device unattended until you have verified safe idle behavior.
