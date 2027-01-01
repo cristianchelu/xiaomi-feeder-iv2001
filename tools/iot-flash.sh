@@ -31,11 +31,11 @@ Usage:
 
 Bench UART: ./tools/uart-console.sh DEVICE
 
-Starts the flash tool, then prompts you to reset the feeder (power-cycle or
-pulse TP15). Timeout: IOT_FLASH_RESET_WAIT_SEC (default 30) in tools/iot-flash.env.
+Starts the flash tool, then prompts you to power the feeder up (start with it
+unplugged and the batteries out). Timeout: IOT_FLASH_RESET_WAIT_SEC (default 30) in tools/iot-flash.env.
 
-Linux/Wine supports download and BROM probe only. Full-chip readback is not
-available headlessly — use IoT Flash Tool on Windows (see spec/10-hardware/flash.md).
+Headless mode supports download and BROM probe only. For full-chip readback
+use the GUI: $(basename "$0") gui DEVICE (see spec/10-hardware/flash.md).
 EOF
 }
 
@@ -65,7 +65,7 @@ cmd_probe() {
     echo ""
     printf '─%.0s' {1..60}
     echo
-    echo "  Reset the feeder (power-cycle or pulse TP15), probing for ${wait_sec}s…"
+    echo "  Plug the feeder in now (it must start unpowered), probing for ${wait_sec}s…"
     printf '─%.0s' {1..60}
     echo ""
 
@@ -93,7 +93,7 @@ cmd_probe() {
         echo "BROM sync: PASS (0x5F)"
         return 0
     fi
-    echo "BROM sync: FAIL (no 0x5F) — check TX→TP2, RX→TP1, GND→TP27; reset during window" >&2
+    echo "BROM sync: FAIL (no 0x5F) — check TX→TP2, RX→TP1, GND→TP27; plug the feeder in during the countdown" >&2
     return 1
 }
 
@@ -167,7 +167,7 @@ main() {
         download) cmd_download "$@" ;;
         readback)
             echo "error: CODA readback is not supported on Linux/Wine." >&2
-            echo "  Use IoT Flash Tool on Windows for full-chip readback." >&2
+            echo "  Use the GUI for full-chip readback: $(basename "$0") gui DEVICE" >&2
             exit 1
             ;;
         probe) cmd_probe "$(resolve_tty_device "$1")" ;;

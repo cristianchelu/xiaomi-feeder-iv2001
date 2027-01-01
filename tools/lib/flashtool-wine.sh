@@ -186,10 +186,10 @@ flash_reset_prompt() {
     echo ""
     printf '─%.0s' {1..60}
     echo
-    echo "  Reset the feeder to enter BROM download mode:"
-    echo "    • Power-cycle the supply, or"
-    echo "    • Pulse TP15 (SW3 RESET / CHIP_EN)"
-    echo "  The flash tool is listening — reset within ${sec}s."
+    echo "  Power the feeder up to enter BROM download mode:"
+    echo "    • It must start unpowered: supply unplugged, batteries out"
+    echo "    • Plug the supply in now"
+    echo "  The flash tool is listening — plug in within ${sec}s."
     printf '─%.0s' {1..60}
     echo ""
     while [ "$remaining" -gt 0 ]; do

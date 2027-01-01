@@ -248,8 +248,8 @@ BROM probe, boot-log capture, or reflash — the **agent** runs
 `build-firmware.sh` first (see [Green = host + cross-compile](#green--host--cross-compile));
 the **user** runs UART flash. Reference `README.md` (Flashing) and
 `spec/10-hardware/flash.md`.
-Download starts CODA first; the user resets the feeder (power-cycle or TP15)
-within the timed prompt.
+Download starts CODA first; the user powers the feeder up (supply unplugged,
+then plugged in) within the timed prompt.
 
 ## OTA bench loop (agent-run)
 

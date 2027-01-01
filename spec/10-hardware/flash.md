@@ -119,21 +119,23 @@ Use a **3.3 V** USB-TTL adapter (not 5 V without level shifting).
 | RX | TP1 (module TX / GPIO21) | |
 | GND | TP27 | Common ground |
 
-`CHIP_EN` (tapped at **TP15**, same net as unpopulated **SW3**) is active-high:
-low holds the module in reset; releasing high while the flash tool is already
-listening and sending BROM sync (`0xA0`) enters download mode.
+Download mode is entered by powering the module up while the flash tool is
+already listening and sending BROM sync (`0xA0`). `[probe]`
 
 ### Manual reset workflow
 
 `tools/iot-flash.sh` starts the Wine flash tool (CODA or GUI), waits for it to
 open the COM port, then prompts you to reset the feeder within
-`IOT_FLASH_RESET_WAIT_SEC` (default 30s, set in `tools/iot-flash.env`):
+`IOT_FLASH_RESET_WAIT_SEC` (default 30s, set in `tools/iot-flash.env`).
 
-- **Power-cycle** the supply, or
-- **Pulse TP15** (SW3 RESET / CHIP_EN)
+The reset is a power-up: start with the supply unplugged and the batteries
+out, then plug the supply in when prompted.
 
-Do not hold CHIP_EN low while the tool is syncing — the ROM is off and TX will
-spam with no `0x5F` response.
+**SW3** (RESET strap, **TP15**, CHIP_EN net): on the one board tested, pulsing
+TP15 does not reset the module and the download works with the pad left
+untouched `[probe]`. Other boards are untested; a board where TP15 resets the
+module, or where a power-up alone does not enter download mode, is worth a
+hardware finding.
 
 **SW1** (BOOT strap, **TP14**) is not required for UART0 BROM download on this board.
 
@@ -153,5 +155,7 @@ Linux tty to Wine `COM3`.
 
 **Readback is not available headlessly on Linux.** CODA `-r` with an INI file
 fails under Wine (`Failed to parse the section: [settings]`). CFG-only `-r`
-hangs with no output. Use the Windows IoT Flash Tool for full-chip readback
-(`firmware/flash/coda_readback_2mb.ini` is a Windows reference template).
+hangs with no output. Full-chip readback works from the tool's graphical
+interface under Wine (`iot-flash.sh gui DEVICE`);
+`firmware/flash/coda_readback_2mb.ini` is a reference template for CODA on
+Windows.

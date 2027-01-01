@@ -37,7 +37,7 @@ assignments: [pinmap.md](pinmap.md).
 | --- | -------------- | ------------------------ | ---------- | --------------- |
 | SW1 | Tactile switch | BOOT module strap        | `[probe]`  | **Unpopulated**; test pad **TP14** |
 | SW2 | Tactile switch | Manual feed press button | `[probe]`  | AW9523B P1.0    |
-| SW3 | Tactile switch | RESET module strap       | `[probe]`  | **Unpopulated**; test pad **TP15** (CHIP_EN net) |
+| SW3 | Tactile switch | RESET module strap       | `[probe]`  | **Unpopulated**; test pad **TP15** (CHIP_EN net). On the one board tested, pulsing it does not reset the module `[probe]` |
 
 
 ## Test points (TP)
@@ -63,7 +63,7 @@ rows are placeholders for bench follow-up.
 | TP12 | —                                     | —          |                                                                      |
 | TP13 | —                                     | —          |                                                                      |
 | TP14 | SW1 BOOT module strap                 | `[probe]`  | Unpopulated **SW1**; BOOT strap net — not required for UART0 BROM flash |
-| TP15 | SW3 RESET module strap (CHIP_EN)      | `[probe]`  | Unpopulated **SW3**; manual reset during flash — see [flash.md](flash.md) |
+| TP15 | SW3 RESET module strap (CHIP_EN)      | `[probe]`  | Unpopulated **SW3**; on the one board tested, pulsing it does not reset the module and flashing does not need it `[probe]` — see [flash.md](flash.md) |
 | TP16 | —                                     | —          |                                                                      |
 | TP17 | —                                     | —          |                                                                      |
 | TP18 | J3 hopper full IR (black LED −)       | `[probe]`  | Adjacent **J3**; emitter vs photodiode TBD                           |
